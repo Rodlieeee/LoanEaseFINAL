@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>LoanEase - Edit Profile</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0F172A, #1E3A8A);
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            color: white;
+            padding: 2rem;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, #fff 25%, #22D3EE 50%, #fff 75%);
+            background-size: 200% auto;
+            color: white;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 2s linear infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #22D3EE, #2E7DFF);
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-align: center;
+            border: none;
+            box-shadow: 0 6px 20px rgba(34, 211, 238, 0.3);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(34, 211, 238, 0.5);
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            color: white;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #22D3EE;
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2);
+        }
+
+        .profile-pic {
+            border: 3px solid transparent;
+            background: linear-gradient(135deg, #22D3EE, #2E7DFF) border-box;
+            border-radius: 50%;
+            padding: 3px;
+        }
+        
+        /* Error/Success messages */
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            color: #fecaca;
+        }
+        
+        .alert-success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            color: #bbf7d0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Back Button -->
+    <div class="mb-6">
+        <a th:href="@{/dashboard}" class="inline-flex items-center text-white/70 hover:text-white transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/>
+            </svg>
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-bold shimmer">Edit Profile</h1>
+            <p class="text-white/70 mt-2">Update your personal information</p>
+        </div>
+
+        <!-- Error/Success Messages -->
+        <div th:if="${error}" class="alert-error">
+            <span th:text="${error}"></span>
+        </div>
+        
+        <div th:if="${success}" class="alert-success">
+            <span th:text="${success}"></span>
+        </div>
+
+        <div class="glass-card p-8">
+            <form th:action="@{/profile/update}" method="post">
+                <div class="flex flex-col md:flex-row gap-8">
+                    <!-- Left Column - Profile Picture -->
+                    <div class="md:w-1/3">
+                        <div class="text-center">
+                            <div class="inline-block mb-4">
+                                <img th:src="@{'https://i.pravatar.cc/150?u=' + ${user.id}}"
+                                    alt="Profile"
+                                    class="profile-pic w-40 h-40 rounded-full">
+
+                            </div>
+                            <div class="text-white/60 text-sm mt-2">Profile picture from Gravatar</div>
+                            
+                            <!-- Account Info -->
+                            <div class="mt-8 p-4 bg-white/5 rounded-lg">
+                                <h4 class="font-semibold mb-3">Account Info</h4>
+                                <div class="text-left space-y-2">
+                                    <div class="flex justify-between">
+                                        <span class="text-white/70">Username:</span>
+                                        <span class="font-semibold" th:text="${user.username}">username</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-white/70">Member Since:</span>
+                                        <span class="font-semibold" th:text="${user.createdAt != null ? #temporals.format(user.createdAt, 'MMM dd, yyyy') : 'N/A'}">Dec 13, 2024</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-white/70">Last Updated:</span>
+                                        <span class="font-semibold" th:text="${user.updatedAt != null ? #temporals.format(user.updatedAt, 'MMM dd, yyyy') : 'N/A'}">Dec 13, 2024</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-white/70">Account Balance:</span>
+                                        <span class="font-semibold" th:text="'$' + ${user.accountBalance != null ? #numbers.formatDecimal(user.accountBalance, 0, 2) : '0.00'}">$0.00</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-white/70">Credit Score:</span>
+                                        <span class="font-semibold" th:text="${user.creditScore != null ? user.creditScore : 'N/A'}">650</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column - Form Fields -->
+                    <div class="md:w-2/3">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Full Name -->
+                            <div>
+                                <label class="block text-white/80 mb-2">Full Name</label>
+                                <input type="text" name="fullName" th:value="${user.fullName}" class="input-field" placeholder="Enter your full name">
+                            </div>
+
+                            <!-- Username (Disabled) -->
+                            <div>
+                                <label class="block text-white/80 mb-2">Username</label>
+                                <input type="text" th:value="${user.username}" class="input-field bg-white/10" readonly disabled>
+                                <p class="text-white/50 text-xs mt-1">Username cannot be changed</p>
+                            </div>
+
+                            <!-- Email -->
+                            <div>
+                                <label class="block text-white/80 mb-2">Email Address *</label>
+                                <input type="email" name="email" th:value="${user.email}" class="input-field" placeholder="you@example.com" required>
+                            </div>
+
+                            <!-- Phone Number -->
+                            <div>
+                                <label class="block text-white/80 mb-2">Phone Number</label>
+                                <input type="tel" name="phone" th:value="${user.phone != null ? user.phone : ''}" class="input-field" placeholder="+63 912 345 6789">
+                            </div>
+
+                            <!-- Address -->
+                            <div class="md:col-span-2">
+                                <label class="block text-white/80 mb-2">Address</label>
+                                <input type="text" name="address" th:value="${user.address != null ? user.address : ''}" class="input-field" placeholder="Enter your address">
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="flex gap-4 mt-10">
+                            <button type="submit" class="btn-primary flex-1">
+                                Save Changes
+                            </button>
+                            <a th:href="@{/dashboard}" class="btn-primary flex-1 bg-transparent border border-white/20 hover:bg-white/10 text-center">
+                                Cancel
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Security Section -->
+        <div class="glass-card p-6 mt-8">
+            <h3 class="text-xl font-bold mb-4">Security Settings</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <h4 class="font-semibold mb-2">Change Password</h4>
+                    <p class="text-white/60 text-sm mb-2">Update your password for enhanced security</p>
+                    <a th:href="@{/change-password}" class="text-cyan-400 hover:text-cyan-300 transition">Update Password →</a>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-2">Account Type</h4>
+                    <p class="text-white/60 text-sm mb-2" th:text="${user.role}">USER</p>
+                    <p class="text-white/40 text-xs">Contact admin to change account type</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Form validation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const email = document.querySelector('input[name="email"]').value;
+            const phone = document.querySelector('input[name="phone"]').value;
+            
+            if (email && !email.includes('@')) {
+                e.preventDefault();
+                alert('Please enter a valid email address');
+                return;
+            }
+            
+            if (phone && !/^[\d\s\-\+\(\)]+$/.test(phone)) {
+                e.preventDefault();
+                alert('Please enter a valid phone number');
+                return;
+            }
+            
+            // Show loading
+            const btn = this.querySelector('button[type="submit"]');
+            const originalText = btn.textContent;
+            btn.textContent = 'Saving...';
+            btn.disabled = true;
+            
+            // Re-enable button after 2 seconds if still on page
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

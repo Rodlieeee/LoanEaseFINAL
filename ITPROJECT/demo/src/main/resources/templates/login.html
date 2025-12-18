@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script src="https://cdn.tailwindcss.com"></script>
+<title>LoanEase - Login</title>
+<style>
+  body {
+    background: linear-gradient(135deg, #0F172A, #1E3A8A);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+    position: relative;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 1s ease;
+  }
+  body.fade-in { opacity:1; transform: translateY(0); }
+
+  .shimmer {
+    background: linear-gradient(90deg, #fff 25%, #22D3EE 50%, #fff 75%);
+    background-size: 200% auto;
+    color: white;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 2s linear infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  button, input { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+  button:hover { transform: scale(1.03); box-shadow: 0 6px 15px rgba(34,211,238,0.35); }
+  input:focus { box-shadow: 0 0 12px #22D3EE; border-color: #22D3EE; background-color: rgba(255,255,255,0.12); }
+
+  .particle {
+    position: absolute; border-radius: 50%;
+    background: rgba(34, 211, 238, 0.25);
+    pointer-events: none; mix-blend-mode: screen;
+    animation: floatParticle linear infinite;
+  }
+  @keyframes floatParticle {
+    0% { transform: translateY(0px) rotate(0deg); opacity: 0.6; }
+    50% { transform: translateY(-50px) rotate(180deg); opacity: 0.8; }
+    100% { transform: translateY(0px) rotate(360deg); opacity: 0.6; }
+  }
+
+  .social-btn {
+    display: flex; align-items: center; gap: 0.5rem;
+    padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 500;
+    transition: all 0.3s ease;
+  }
+  .social-btn img {
+    width: 20px; height: 20px;
+    filter: brightness(0) invert(1);
+    transition: all 0.3s ease;
+  }
+  .social-btn:hover img { filter: brightness(1.3) invert(1); }
+  .social-btn:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(34,211,238,0.4); }
+
+  @media (max-width: 640px) {
+    .shimmer { font-size: 3rem; }
+    .social-btn { flex: 1 1 auto; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<div id="particles"></div>
+
+<div class="bg-white/5 backdrop-blur-md border border-white/20 shadow-lg rounded-xl p-6 sm:p-10 w-full max-w-md relative z-10">
+  <h1 class="text-4xl sm:text-5xl font-bold text-center mb-4 shimmer">Loan<span class="text-[#22D3EE]">Ease</span></h1>
+  <p class="text-gray-300 text-center mb-6 text-sm sm:text-base">Secure Login to Your Account</p>
+
+  <!-- Error message from Spring -->
+  <div th:if="${error}" class="mb-4 p-3 bg-red-500/20 border border-red-500/30 rounded-lg">
+    <p class="text-red-300" th:text="${error}"></p>
+  </div>
+  
+  <!-- Success message from registration -->
+  <div th:if="${success}" class="mb-4 p-3 bg-green-500/20 border border-green-500/30 rounded-lg">
+    <p class="text-green-300" th:text="${success}"></p>
+  </div>
+
+  <form id="loginForm" th:action="@{/login}" method="POST" class="space-y-4">
+    <div>
+      <label class="text-white text-sm">Username *</label>
+      <input type="text" name="username" placeholder="Enter username" required class="w-full px-4 py-3 rounded-md bg-white/10 text-white placeholder-gray-400 focus:ring-2 focus:ring-[#22D3EE] outline-none">
+    </div>
+    <div>
+      <label class="text-white text-sm">Password *</label>
+      <input type="password" name="password" placeholder="Enter password" required class="w-full px-4 py-3 rounded-md bg-white/10 text-white placeholder-gray-400 focus:ring-2 focus:ring-[#2E7DFF] outline-none">
+    </div>
+    <button type="submit" class="w-full py-3 bg-[#2E7DFF] hover:bg-[#22D3EE] text-white font-semibold rounded-md shadow">Login</button>
+  </form>
+  
+  <p class="text-center text-gray-300 mt-5 text-sm sm:text-base">or login with</p>
+  <div class="flex flex-col sm:flex-row justify-center gap-3 mt-3">
+    <button type="button" class="social-btn bg-red-500 hover:bg-red-600 text-white">
+      <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/google.svg" alt="Google"> Google
+    </button>
+    <button type="button" class="social-btn bg-[#1877F2] hover:bg-[#145DBF] text-white">
+      <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" alt="Facebook"> Facebook
+    </button>
+    <button type="button" class="social-btn bg-[#1DA1F2] hover:bg-[#0d8ddb] text-white">
+      <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/twitter.svg" alt="Twitter"> Twitter
+    </button>
+  </div>
+
+  <p class="text-center text-gray-300 mt-6 text-sm sm:text-base">
+    No account? <a th:href="@{/register}" class="text-[#22D3EE] hover:underline">Register here</a>
+  </p>
+  
+  <!-- Demo Accounts Info -->
+  <div class="mt-8 p-4 bg-white/5 rounded-lg">
+    <p class="text-white/70 text-sm mb-2">Demo Accounts:</p>
+    <div class="text-white/60 text-xs space-y-1">
+      <div>👨‍💼 Admin: <code>admin</code> / <code>password123</code></div>
+      <div>👤 User: <code>john_doe</code> / <code>password123</code></div>
+      <div>👤 User: <code>jane_smith</code> / <code>password123</code></div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.body.classList.add('fade-in');
+});
+
+const particlesContainer = document.getElementById('particles');
+const particleCount = 35;
+for (let i=0;i<particleCount;i++){
+  const particle = document.createElement('div');
+  particle.classList.add('particle');
+  const size = Math.random()*15+10;
+  particle.style.width = size+'px';
+  particle.style.height = size+'px';
+  particle.style.left = Math.random()*window.innerWidth+'px';
+  particle.style.top = Math.random()*window.innerHeight+'px';
+  particle.style.animationDuration = 6 + Math.random()*6 + 's';
+  particlesContainer.appendChild(particle);
+}
+
+document.addEventListener('mousemove', e => {
+  document.querySelectorAll('.particle').forEach(p => {
+    const offsetX = (e.clientX - window.innerWidth/2)/40;
+    const offsetY = (e.clientY - window.innerHeight/2)/40;
+    p.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+  });
+});
+</script>
+
+</body>
+</html>

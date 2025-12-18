@@ -1,0 +1,11 @@
+com\loanease\demo\controller\PageController.class
+com\loanease\demo\repository\LoanRepository.class
+com\loanease\demo\model\LoanPayment.class
+com\loanease\demo\config\DatabaseConfig.class
+com\loanease\demo\DemoApplication.class
+com\loanease\demo\model\Loan.class
+com\loanease\demo\model\User.class
+com\loanease\demo\repository\UserRepository.class
+com\loanease\demo\service\LoanService.class
+com\loanease\demo\repository\LoanPaymentRepository.class
+com\loanease\demo\service\UserService.class

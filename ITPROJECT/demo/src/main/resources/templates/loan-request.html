@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>LoanEase - Request New Loan</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0F172A, #1E3A8A);
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            color: white;
+            padding: 2rem;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, #fff 25%, #22D3EE 50%, #fff 75%);
+            background-size: 200% auto;
+            color: white;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 2s linear infinite;
+        }
+        @keyframes shimmer { 0% {background-position: -200% 0;} 100% {background-position: 200% 0;} }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #22D3EE, #2E7DFF);
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-align: center;
+            border: none;
+            box-shadow: 0 6px 20px rgba(34, 211, 238, 0.3);
+            cursor: pointer;
+        }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(34, 211, 238, 0.5); }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            color: white;
+            width: 100%;
+        }
+
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px; height: 24px; border-radius: 50%;
+            background: #22D3EE; border: 3px solid white; cursor: pointer;
+        }
+
+        .payment-option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .payment-option:hover { background: rgba(255, 255, 255, 0.1); }
+        .payment-option.selected { border-color: #22D3EE; background: rgba(34, 211, 238, 0.1); }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 10px; padding: 1rem; margin-bottom: 1rem; color: #fecaca;
+        }
+        .alert-success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 10px; padding: 1rem; margin-bottom: 1rem; color: #bbf7d0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Back Button -->
+    <div class="mb-6">
+        <a th:href="@{/dashboard}" class="inline-flex items-center text-white/70 hover:text-white transition">
+            &larr; Back to Dashboard
+        </a>
+    </div>
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-bold shimmer">Request New Loan</h1>
+            <p class="text-white/70 mt-2">Fill in the details below to apply for a loan</p>
+        </div>
+
+        <!-- Error/Success Messages -->
+        <div th:if="${error}" class="alert-error" th:text="${error}"></div>
+        <div th:if="${success}" class="alert-success" th:text="${success}"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: Form -->
+            <div class="lg:col-span-2">
+                <div class="glass-card p-8">
+                    <form th:action="@{/loan-apply}" method="post">
+                        <!-- Loan Amount -->
+                        <div class="mb-6">
+                            <label class="block text-xl font-semibold mb-2">Loan Amount *</label>
+                            <input type="range" id="loanAmount" name="amount" min="1000" max="50000" step="500" value="5000" class="slider">
+                            <div class="flex justify-between text-white/60 text-sm mt-1">
+                                <span>$1,000</span>
+                                <span>$50,000</span>
+                            </div>
+                            <div class="text-cyan-300 font-bold mt-1" id="amountValue">$5,000</div>
+                        </div>
+
+                        <!-- Interest Rate -->
+                        <div class="mb-6">
+                            <label class="block text-xl font-semibold mb-2">Interest Rate *</label>
+                            <input type="range" id="interestRate" name="interestRate" min="3" max="15" step="0.1" value="5" class="slider">
+                            <div class="flex justify-between text-white/60 text-sm mt-1">
+                                <span>3%</span>
+                                <span>15%</span>
+                            </div>
+                            <div class="text-cyan-300 font-bold mt-1" id="interestValue">5%</div>
+                        </div>
+
+                        <!-- Loan Term -->
+                        <div class="mb-6">
+                            <label class="block text-xl font-semibold mb-2">Loan Term (Months) *</label>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <label class="payment-option" onclick="selectTerm(this,3)">
+                                    <input type="radio" name="termMonths" value="3" class="hidden">
+                                    <div class="text-center">3<br>Months</div>
+                                </label>
+                                <label class="payment-option selected" onclick="selectTerm(this,6)">
+                                    <input type="radio" name="termMonths" value="6" class="hidden" checked>
+                                    <div class="text-center">6<br>Months</div>
+                                </label>
+                                <label class="payment-option" onclick="selectTerm(this,12)">
+                                    <input type="radio" name="termMonths" value="12" class="hidden">
+                                    <div class="text-center">12<br>Months</div>
+                                </label>
+                                <label class="payment-option" onclick="selectTerm(this,24)">
+                                    <input type="radio" name="termMonths" value="24" class="hidden">
+                                    <div class="text-center">24<br>Months</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Purpose -->
+                        <div class="mb-6">
+                            <label class="block text-xl font-semibold mb-2">Purpose *</label>
+                            <select name="purpose" class="input-field" required>
+                                <option value="">Select purpose</option>
+                                <option value="Emergency Expenses">Emergency Expenses</option>
+                                <option value="Education">Education</option>
+                                <option value="Business Capital">Business Capital</option>
+                                <option value="Medical Bills">Medical Bills</option>
+                                <option value="Home Improvement">Home Improvement</option>
+                                <option value="Debt Consolidation">Debt Consolidation</option>
+                                <option value="Vehicle Purchase">Vehicle Purchase</option>
+                                <option value="Travel">Travel</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn-primary w-full py-4 text-lg">Submit Loan Application</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Column: Loan Summary -->
+            <div class="lg:col-span-1">
+                <div class="glass-card p-6 sticky top-8">
+                    <h3 class="text-2xl font-bold mb-4 text-center">Loan Summary</h3>
+                    <div class="space-y-2">
+                        <div class="flex justify-between"><span>Loan Amount:</span> <span id="summaryAmount">$5,000</span></div>
+                        <div class="flex justify-between"><span>Loan Term:</span> <span id="summaryTerm">6 Months</span></div>
+                        <div class="flex justify-between"><span>Interest Rate:</span> <span id="summaryInterest">5%</span></div>
+                        <div class="flex justify-between"><span>Monthly Payment:</span> <span id="summaryMonthly">$875.00</span></div>
+                        <div class="flex justify-between border-t border-white/20 pt-2"><span>Total Payable:</span> <span id="summaryTotal">$5,250.00</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Select Term function
+        function selectTerm(el, months) {
+            document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('selected'));
+            el.classList.add('selected');
+            document.querySelector('input[name="termMonths"][value="'+months+'"]').checked = true;
+            document.getElementById('summaryTerm').textContent = months + " Months";
+            calculateLoan();
+        }
+
+        // Update sliders
+        const loanAmount = document.getElementById('loanAmount');
+        const amountValue = document.getElementById('amountValue');
+        const summaryAmount = document.getElementById('summaryAmount');
+
+        loanAmount.addEventListener('input', () => {
+            const val = parseFloat(loanAmount.value);
+            const formatted = '$' + val.toLocaleString();
+            amountValue.textContent = formatted;
+            summaryAmount.textContent = formatted;
+            calculateLoan();
+        });
+
+        const interestRate = document.getElementById('interestRate');
+        const interestValue = document.getElementById('interestValue');
+        const summaryInterest = document.getElementById('summaryInterest');
+
+        interestRate.addEventListener('input', () => {
+            const val = parseFloat(interestRate.value);
+            interestValue.textContent = val.toFixed(1) + "%";
+            summaryInterest.textContent = val.toFixed(1) + "%";
+            calculateLoan();
+        });
+
+        function calculateLoan() {
+            const amount = parseFloat(loanAmount.value);
+            const interest = parseFloat(interestRate.value)/100;
+            const term = parseInt(document.querySelector('input[name="termMonths"]:checked').value);
+
+            if(amount && interest && term) {
+                const monthlyRate = interest/12;
+                const monthly = (amount*monthlyRate*Math.pow(1+monthlyRate, term))/(Math.pow(1+monthlyRate, term)-1);
+                const total = monthly*term;
+                document.getElementById('summaryMonthly').textContent = '$' + monthly.toFixed(2);
+                document.getElementById('summaryTotal').textContent = '$' + total.toFixed(2);
+            }
+        }
+
+        calculateLoan();
+    </script>
+</body>
+</html>

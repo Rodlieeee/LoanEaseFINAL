@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LoanEase - Intro</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+/* Fullscreen background */
+body {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(135deg, #0F172A, #1E3A8A);
+  background-size: 400% 400%;
+  animation: gradientShift 20s ease infinite;
+  overflow: hidden;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Particles */
+.particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: rgba(34,211,238,0.6);
+  border-radius: 50%;
+  animation: floatParticle linear infinite;
+  pointer-events: none;
+}
+@keyframes floatParticle {
+  0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0.4; }
+  50% { transform: translateY(-100px) translateX(50px) rotate(180deg); opacity: 0.8; }
+  100% { transform: translateY(0) translateX(0) rotate(360deg); opacity: 0.4; }
+}
+
+/* Intro container */
+.intro-box {
+  text-align: center;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  transition: all 1s ease;
+}
+
+/* Title */
+#title {
+  font-size: 5rem;
+  font-weight: 900;
+  background: linear-gradient(90deg, #fff 25%, #22D3EE 50%, #fff 75%);
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 2s linear infinite, floatTitle 3s ease-in-out infinite;
+  text-transform: uppercase;
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes floatTitle {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+  100% { transform: translateY(0); }
+}
+
+/* Tagline */
+.tagline {
+  font-size: 1.5rem;
+  opacity: 0.85;
+  animation: fadeUp 1s ease forwards 0.5s;
+}
+
+/* Button */
+.get-started {
+  padding: 0.75rem 2.5rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: white;
+  background: #22D3EE;
+  border-radius: 1rem;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 20px rgba(34,211,238,0.5);
+  animation: fadeUp 1s ease forwards 1s, pulse 2s infinite;
+  transition: all 0.3s ease;
+}
+.get-started::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 100%;
+  top: 0;
+  left: 0;
+  background: rgba(255,255,255,0.2);
+  transition: all 0.4s ease;
+}
+.get-started:hover::after {
+  width: 100%;
+}
+.get-started:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 40px rgba(34,211,238,0.8);
+  background: #2E7DFF;
+}
+
+@keyframes fadeUp {
+  0% { transform: translateY(20px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 20px rgba(34,211,238,0.5); }
+  50% { box-shadow: 0 0 35px rgba(34,211,238,0.8); }
+  100% { box-shadow: 0 0 20px rgba(34,211,238,0.5); }
+}
+
+/* Fade out animation */
+.fade-out {
+  opacity: 0;
+  transform: scale(0.95);
+  transition: all 1s ease;
+}
+
+/* Responsive */
+@media(max-width: 768px){
+  #title { font-size: 3rem; }
+  .tagline { font-size: 1.2rem; }
+  .get-started { padding: 0.6rem 2rem; font-size: 1.1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Particles -->
+<div id="particles"></div>
+
+<!-- Intro Content -->
+<div class="intro-box" id="introBox">
+  <h1 id="title">LoanEase</h1>
+  <p class="tagline">Smart. Fast. Secure. Your personal finance companion.</p>
+  <button class="get-started" id="startBtn">Get Started</button>
+</div>
+
+<script>
+// Redirect button with fade transition
+const startBtn = document.getElementById('startBtn');
+const introBox = document.getElementById('introBox');
+
+startBtn.addEventListener('click', () => {
+  introBox.classList.add('fade-out');
+  document.querySelectorAll('.particle').forEach(p => p.style.opacity = 0);
+  setTimeout(() => { window.location.href = '/login'; }, 1000);
+});
+
+// Create floating particles
+const particlesContainer = document.getElementById('particles');
+const particleCount = 80;
+for (let i = 0; i < particleCount; i++) {
+  const particle = document.createElement('div');
+  particle.classList.add('particle');
+  const size = Math.random()*6 + 4;
+  particle.style.width = size + 'px';
+  particle.style.height = size + 'px';
+  particle.style.left = Math.random()*window.innerWidth + 'px';
+  particle.style.top = Math.random()*window.innerHeight + 'px';
+  particle.style.animationDuration = 4 + Math.random()*6 + 's';
+  particlesContainer.appendChild(particle);
+}
+
+// Particle parallax effect
+document.addEventListener('mousemove', e => {
+  const offsetX = (e.clientX - window.innerWidth/2)/60;
+  const offsetY = (e.clientY - window.innerHeight/2)/60;
+  document.querySelectorAll('.particle').forEach(p => {
+    p.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+  });
+});
+</script>
+
+</body>
+</html>

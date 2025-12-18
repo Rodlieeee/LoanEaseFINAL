@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>LoanEase - Pay Loan</title>
+    <style>
+        body { background: linear-gradient(135deg, #0F172A, #1E3A8A); min-height: 100vh; font-family: 'Inter', sans-serif; color: white; padding: 2rem; }
+        .glass-card { background: rgba(255,255,255,0.07); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; }
+        .shimmer { background: linear-gradient(90deg, #fff 25%, #22D3EE 50%, #fff 75%); background-size: 200% auto; color: white; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shimmer 2s linear infinite; }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        .btn-primary, .btn-success, .input-field, .payment-option { /* your previous CSS */ }
+    </style>
+</head>
+<body>
+    <!-- Back Button -->
+    <div class="mb-6">
+        <a th:href="@{/dashboard}" class="inline-flex items-center text-white/70 hover:text-white transition">
+            <!-- SVG icon -->
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-bold shimmer">Make Payment</h1>
+            <p class="text-white/70 mt-2">Pay for your active loans</p>
+        </div>
+
+        <!-- Messages -->
+        <div th:if="${error}" class="alert-error" th:text="${error}"></div>
+        <div th:if="${success}" class="alert-success" th:text="${success}"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2">
+                <!-- Loan Selection -->
+                <div class="glass-card p-8 mb-8">
+                    <h3 class="text-2xl font-bold mb-6">Select Loan to Pay</h3>
+                    <div class="space-y-4">
+                        <div th:each="loan : ${loans}" th:if="${loan.status == 'APPROVED'}" class="loan-info-card cursor-pointer hover:bg-white/10 transition" th:onclick="|selectLoan(${loan.id}, ${loan.remainingAmount}, ${loan.monthlyPayment})|">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <h4 class="text-xl font-semibold">Loan #<span th:text="${loan.id}"></span></h4>
+                                    <p class="text-white/70" th:text="${loan.purpose}"></p>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-2xl font-bold text-cyan-300" th:text="${#numbers.formatDecimal(loan.remainingAmount, 0, 2)}"></div>
+                                    <div class="text-white/60 text-sm">Remaining Balance</div>
+                                </div>
+                            </div>
+                            <div class="mt-4 grid grid-cols-2 gap-4">
+                                <div>
+                                    <div class="text-white/70">Monthly Payment</div>
+                                    <div class="font-semibold" th:text="${#numbers.formatDecimal(loan.monthlyPayment, 0, 2)}"></div>
+                                </div>
+                                <div>
+                                    <div class="text-white/70">Due Date</div>
+                                    <!-- Fixed LocalDate formatting -->
+                                    <div class="font-semibold" th:text="${loan.dueDate != null} ? ${loan.dueDate.format(T(java.time.format.DateTimeFormatter).ofPattern('MMM dd, yyyy'))} : ''"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div th:if="${loans == null or #lists.isEmpty(loans.?[status == 'APPROVED'])}" class="text-center py-8 text-white/60">
+                            <p>No active loans available for payment.</p>
+                            <a th:href="@{/loan-request}" class="text-cyan-300 hover:underline mt-2 inline-block">Apply for a loan first</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Form -->
+                <div class="glass-card p-8" id="paymentForm" style="display: none;">
+                    <h3 class="text-2xl font-bold mb-6">Payment Details</h3>
+                    <form th:action="@{/make-payment}" method="post">
+                        <input type="hidden" id="loanId" name="loanId" value="">
+                        <input type="hidden" id="paymentAmount" name="amount" value="0">
+                        <button type="submit" class="btn-success w-full py-4 text-lg" id="submitBtn">Make Payment</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="lg:col-span-1">
+                <!-- Summary & User Info -->
+                <div class="loan-info-card sticky top-8">
+                    <h3 class="text-2xl font-bold mb-6 text-center">Account Summary</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between">
+                            <span>Account Balance</span>
+                            <span th:text="${#numbers.formatDecimal(user.accountBalance,0,2)}"></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Active Loans</span>
+                            <span th:text="${loans != null ? loans.?[status == 'APPROVED'].size() : 0}"></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Pending Loans</span>
+                            <span th:text="${loans != null ? loans.?[status == 'PENDING'].size() : 0}"></span>
+                        </div>
+                        <div class="border-t border-white/20 pt-4 text-center">
+                            <div>Credit Score</div>
+                            <div class="text-3xl font-bold" th:text="${user.creditScore}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script th:inline="javascript">
+    var selectedLoanId = null;
+    var selectedLoanBalance = 0;
+    var selectedLoanMonthly = 0;
+    var selectedAmount = 0;
+
+    function selectLoan(loanId, balance, monthly) {
+        selectedLoanId = loanId;
+        selectedLoanBalance = balance;
+        selectedLoanMonthly = monthly;
+        document.getElementById('loanId').value = loanId;
+        document.getElementById('paymentForm').style.display = 'block';
+        selectedAmount = selectedLoanMonthly;
+        document.getElementById('paymentAmount').value = selectedAmount;
+        document.getElementById('submitBtn').innerText = 'Pay $' + selectedAmount.toFixed(2);
+    }
+</script>
+
+</body>
+</html>

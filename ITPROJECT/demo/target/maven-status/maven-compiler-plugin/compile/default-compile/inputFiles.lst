@@ -1,0 +1,11 @@
+C:\xampp\htdocs\ITPROJECT\demo\src\main\java\com\loanease\demo\config\DatabaseConfig.java
+C:\xampp\htdocs\ITPROJECT\demo\src\main\java\com\loanease\demo\controller\PageController.java
+C:\xampp\htdocs\ITPROJECT\demo\src\main\java\com\loanease\demo\DemoApplication.java
+C:\xampp\htdocs\ITPROJECT\demo\src\main\java\com\loanease\demo\model\Loan.java
+C:\xampp\htdocs\ITPROJECT\demo\src\main\java\com\loanease\demo\model\LoanPayment.java
+C:\xampp\htdocs\ITPROJECT\demo\src\main\java\com\loanease\demo\model\User.java
+C:\xampp\htdocs\ITPROJECT\demo\src\main\java\com\loanease\demo\repository\LoanPaymentRepository.java
+C:\xampp\htdocs\ITPROJECT\demo\src\main\java\com\loanease\demo\repository\LoanRepository.java
+C:\xampp\htdocs\ITPROJECT\demo\src\main\java\com\loanease\demo\repository\UserRepository.java
+C:\xampp\htdocs\ITPROJECT\demo\src\main\java\com\loanease\demo\service\LoanService.java
+C:\xampp\htdocs\ITPROJECT\demo\src\main\java\com\loanease\demo\service\UserService.java

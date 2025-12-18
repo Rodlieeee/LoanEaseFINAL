@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.tailwindcss.com"></script>
+<title>LoanEase - My Loans</title>
+
+<style>
+  body {
+    background: linear-gradient(135deg, #0F172A, #1E3A8A);
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+    padding: 2rem;
+    color: white;
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+  }
+
+  .shimmer {
+    background: linear-gradient(90deg, #fff 25%, #22D3EE 50%, #fff 75%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 2s linear infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .status-badge {
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    font-weight: 600;
+  }
+
+  .status-PENDING { background-color: #FACC15; color: #1F2937; }
+  .status-APPROVED { background-color: #4ADE80; color: #1F2937; }
+  .status-REJECTED { background-color: #F87171; color: #1F2937; }
+  .status-PAID { background-color: #22D3EE; color: #1F2937; }
+</style>
+</head>
+
+<body>
+
+<!-- Back Button -->
+<div class="mb-6">
+  <a th:href="@{/dashboard}" class="inline-flex items-center text-white/70 hover:text-white transition">
+    ← Back to Dashboard
+  </a>
+</div>
+
+<div class="max-w-6xl mx-auto">
+
+  <!-- Header -->
+  <div class="text-center mb-10">
+    <h1 class="text-4xl font-bold shimmer">My Loans</h1>
+    <p class="text-white/70 mt-2">View and manage all your loans</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <div class="glass-card p-4 text-center">
+      <p class="text-white/70">Total Loans</p>
+      <h2 class="text-2xl font-bold" th:text="${loans.size()}">0</h2>
+    </div>
+    <div class="glass-card p-4 text-center">
+      <p class="text-white/70">Total Borrowed</p>
+      <h2 class="text-2xl font-bold"
+          th:text="'$' + ${#numbers.formatDecimal(totalBorrowed, 0, 2)}">$0</h2>
+    </div>
+    <div class="glass-card p-4 text-center">
+      <p class="text-white/70">Total Paid</p>
+      <h2 class="text-2xl font-bold"
+          th:text="'$' + ${#numbers.formatDecimal(totalPaid, 0, 2)}">$0</h2>
+    </div>
+    <div class="glass-card p-4 text-center">
+      <p class="text-white/70">Active Loans</p>
+      <h2 class="text-2xl font-bold" th:text="${activeLoans}">0</h2>
+    </div>
+  </div>
+
+  <!-- Loans Table -->
+  <div class="glass-card p-6 overflow-x-auto">
+    <table class="min-w-full text-left">
+      <thead>
+        <tr class="border-b border-white/20">
+          <th class="px-4 py-3">Loan ID</th>
+          <th class="px-4 py-3">Amount</th>
+          <th class="px-4 py-3">Term</th>
+          <th class="px-4 py-3">Interest</th>
+          <th class="px-4 py-3">Status</th>
+          <th class="px-4 py-3">Applied Date</th>
+          <th class="px-4 py-3">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr th:each="loan : ${loans}" class="border-b border-white/20">
+          <td class="px-4 py-3" th:text="${loan.id}"></td>
+          <td class="px-4 py-3" th:text="'$' + ${#numbers.formatDecimal(loan.amount, 0, 2)}"></td>
+          <td class="px-4 py-3" th:text="${loan.termMonths} + ' Months'"></td>
+          <td class="px-4 py-3" th:text="${loan.interestRate} + '%'"></td>
+          <td class="px-4 py-3">
+            <span th:class="'status-badge status-' + ${loan.status}"
+                  th:text="${loan.status}"></span>
+          </td>
+          <td class="px-4 py-3"
+              th:text="${#temporals.format(loan.applicationDate, 'MMM dd, yyyy')}"></td>
+          <td class="px-4 py-3">
+            <div class="flex gap-2">
+              <a th:href="@{/loan-details/{id}(id=${loan.id})}"
+                 class="px-3 py-1 bg-blue-500 hover:bg-blue-600 rounded text-sm">
+                 View
+              </a>
+            </div>
+          </td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(loans)}">
+          <td colspan="7" class="px-4 py-8 text-center text-white/60">
+            No loans found.
+            <a th:href="@{/loan-request}" class="text-cyan-300 hover:underline">
+              Apply for your first loan
+            </a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Legend -->
+  <div class="mt-6 glass-card p-4">
+    <h3 class="font-semibold mb-3">Status Legend</h3>
+    <div class="flex flex-wrap gap-4 text-white/70">
+      🟡 PENDING – Under Review
+      🟢 APPROVED – Active Loan
+      🔴 REJECTED – Not Approved
+      🔵 PAID – Fully Repaid
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

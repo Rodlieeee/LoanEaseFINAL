@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.tailwindcss.com"></script>
+<title>LoanEase - Dashboard</title>
+<style>
+  body {
+    background: linear-gradient(135deg, #0F172A, #1E3A8A);
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    position: relative;
+    padding: 2rem;
+    color: white;
+  }
+
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(34, 211, 238, 0.25);
+    pointer-events: none;
+    mix-blend-mode: screen;
+    animation: floatParticle linear infinite;
+  }
+  @keyframes floatParticle {
+    0% { transform: translateY(0px) rotate(0deg); opacity: 0.6; }
+    50% { transform: translateY(-50px) rotate(180deg); opacity: 0.8; }
+    100% { transform: translateY(0px) rotate(360deg); opacity: 0.6; }
+  }
+
+  .shimmer {
+    background: linear-gradient(90deg, #fff 25%, #22D3EE 50%, #fff 75%);
+    background-size: 200% auto;
+    color: white;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 2s linear infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* Profile and Notification */
+  .profile-menu, .notif-menu { display: none; z-index: 50; }
+
+  /* Loan Card Animations */
+  .loan-card {
+    background: rgba(255,255,255,0.05);
+    backdrop-blur: 10px;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+    transform: translateY(20px);
+    opacity: 0;
+    cursor: pointer;
+  }
+  .loan-card.loaded {
+    transform: translateY(0);
+    opacity: 1;
+    animation: bounceIn 0.6s ease forwards;
+  }
+  .loan-card:hover {
+    transform: scale(1.05) translateY(-5px);
+    box-shadow: 0 12px 24px rgba(34, 211, 238, 0.6);
+  }
+  @keyframes bounceIn {
+    0% { transform: translateY(-20px); opacity: 0; }
+    60% { transform: translateY(10px); opacity: 1; }
+    100% { transform: translateY(0); }
+  }
+
+  .status-badge {
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    transition: all 0.5s ease-in-out;
+  }
+  .status-PENDING { background-color: #FACC15; color: #1F2937; animation: pulseStatus 2s infinite; }
+  .status-APPROVED { background-color: #4ADE80; color: #1F2937; }
+  .status-REJECTED { background-color: #F87171; color: #1F2937; }
+  .status-PAID { background-color: #22D3EE; color: #1F2937; }
+  @keyframes pulseStatus {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.1); opacity: 1; }
+  }
+
+  /* Buttons Animation */
+  .btn {
+    transition: all 0.3s ease;
+    background-image: linear-gradient(45deg, #22D3EE, #2E7DFF);
+    padding: 0.5rem 1.5rem;
+    border-radius: 0.5rem;
+    color: white;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 6px 15px rgba(34, 211, 238, 0.5);
+  }
+</style>
+</head>
+<body>
+
+<div id="particles"></div>
+
+<!-- Top Bar -->
+<div class="flex justify-between items-center mb-6 relative">
+  <h1 class="text-4xl font-bold shimmer">Welcome, <span th:text="${user.username}">User</span>!</h1>
+
+  <div class="flex items-center gap-4">
+    <!-- Notification -->
+    <div class="relative">
+      <button id="notifBtn" class="relative p-2 rounded-full hover:bg-white/10 transition z-20">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V4a2 2 0 10-4 0v1.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+        </svg>
+        <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+      </button>
+      <div id="notifMenu" class="notif-menu absolute right-0 mt-2 w-60 bg-white/10 backdrop-blur-md rounded-lg shadow-lg p-2">
+        <p class="text-white text-sm">No new notifications</p>
+      </div>
+    </div>
+
+    <!-- Profile -->
+    <div class="relative">
+      <img th:src="'https://i.pravatar.cc/50?u=' + ${user.id}" alt="Profile" class="w-10 h-10 rounded-full cursor-pointer z-20" id="profileBtn">
+      <div id="profileMenu" class="profile-menu absolute right-0 mt-2 w-40 bg-white/10 backdrop-blur-md rounded-lg shadow-lg">
+        <a th:href="@{/profile}" class="block px-4 py-2 text-white hover:bg-white/20">Edit Profile</a>
+        <a th:href="@{/logout}" class="block px-4 py-2 text-white hover:bg-white/20">Logout</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
+  <div th:if="${user.role != 'ADMIN'}"
+     class="bg-white/10 p-4 rounded-lg shadow-lg text-center">
+  <p>Account Balance</p>
+  <h2 class="text-2xl font-bold"
+      th:text="'$' + ${#numbers.formatDecimal(user.accountBalance, 0, 2)}">
+    $0.00
+  </h2>
+</div>
+  <div class="bg-white/10 p-4 rounded-lg shadow-lg text-center">
+    <p>Total Loans</p>
+    <h2 class="text-2xl font-bold" th:text="${loans.size()}">0</h2>
+  </div>
+  <div class="bg-white/10 p-4 rounded-lg shadow-lg text-center">
+    <p>Pending</p>
+    <h2 class="text-2xl font-bold" th:text="${loans.?[status == 'PENDING'].size()}">0</h2>
+  </div>
+  <div class="bg-white/10 p-4 rounded-lg shadow-lg text-center">
+    <p>Approved</p>
+    <h2 class="text-2xl font-bold" th:text="${loans.?[status == 'APPROVED'].size()}">0</h2>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<!-- USER-ONLY ACTIONS -->
+
+  <!-- ACTION BUTTONS (SINGLE ROW) -->
+<!-- ACTION BUTTONS (SINGLE ROW) -->
+<div class="mb-6 flex flex-wrap gap-4 items-center">
+
+    <!-- USER ONLY -->
+    <a th:if="${user.role != 'ADMIN'}"
+       th:href="@{/loan-request}"
+       class="px-4 py-2 bg-blue-500 hover:bg-blue-600 rounded text-white text-sm">
+        Request New Loan
+    </a>
+
+    <a th:if="${user.role != 'ADMIN'}"
+       th:href="@{/payment}"
+       class="px-4 py-2 bg-blue-500 hover:bg-blue-600 rounded text-white text-sm">
+        Make Payment
+    </a>
+
+    <!-- BOTH ADMIN & USER -->
+    <a th:href="@{/loans}"
+       class="px-4 py-2 bg-blue-500 hover:bg-blue-600 rounded text-white text-sm">
+        View All Loans
+    </a>
+
+</div>
+
+
+
+<!-- Loan Table -->
+<div class="bg-white/10 backdrop-blur-md p-4 rounded-lg shadow-lg">
+  <h2 class="text-2xl text-white mb-4 font-semibold">Recent Loans</h2>
+  <div class="overflow-x-auto">
+    <table class="min-w-full text-left text-white">
+      <thead>
+        <tr class="border-b border-white/20">
+          <th class="px-4 py-2">ID</th>
+          <th class="px-4 py-2">Amount</th>
+          <th class="px-4 py-2">Term</th>
+          <th class="px-4 py-2">Status</th>
+          <th class="px-4 py-2">Request Date</th>
+          <th class="px-4 py-2">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="loan : ${loans}" class="loan-card border-b border-white/10 hover:bg-white/5">
+          <td class="px-4 py-2" th:text="${loan.id}">1</td>
+          <td class="px-4 py-2" th:text="'$' + ${#numbers.formatDecimal(loan.amount, 0, 2)}">$1000</td>
+          <td class="px-4 py-2" th:text="${loan.termMonths} + ' Months'">6 Months</td>
+          <td class="px-4 py-2">
+            <span th:class="'status-badge status-' + ${loan.status}" th:text="${loan.status}">PENDING</span>
+          </td>
+          <td class="px-4 py-2" th:text="${#temporals.format(loan.applicationDate, 'yyyy-MM-dd HH:mm')}">2025-12-13</td>
+          <td class="px-4 py-2">
+            <div class="flex gap-2 items-center">
+              <!-- APPROVE BUTTON FOR ADMINS -->
+              <form th:if="${user.role == 'ADMIN' and loan.status == 'PENDING'}" 
+                    th:action="@{/loans/approve}" method="post">
+                  <input type="hidden" name="loanId" th:value="${loan.id}" />
+                  <button type="submit" class="px-3 py-1 bg-yellow-500 hover:bg-yellow-600 rounded text-sm">Approve</button>
+              </form>
+
+              <!-- REJECT BUTTON FOR ADMINS -->
+              <form th:if="${user.role == 'ADMIN' and loan.status == 'PENDING'}" 
+                    th:action="@{/loans/reject}" method="post">
+                <input type="hidden" name="loanId" th:value="${loan.id}" />
+                <button type="submit" class="px-3 py-1 bg-red-500 hover:bg-red-600 rounded text-sm">Reject</button>
+              </form>
+
+              <!-- PAY BUTTON FOR APPROVED LOANS -->
+              <form th:if="${loan.status == 'APPROVED' and user.role != 'ADMIN'}" th:action="@{/make-payment}" method="post">
+              <input type="hidden" name="loanId" th:value="${loan.id}" />
+              <input type="hidden" name="amount" th:value="${loan.remainingAmount}" />
+              <button type="submit" class="px-3 py-1 bg-green-500 hover:bg-green-600 rounded text-sm">Pay</button>
+              </form>
+
+              <form th:if="${user.role == 'ADMIN' or loan.status == 'PAID'}" 
+              th:action="@{/loans/delete}" method="post">
+              <input type="hidden" name="loanId" th:value="${loan.id}" />
+              <button type="submit" class="px-3 py-1 bg-red-500 hover:bg-red-600 rounded text-sm">Delete</button>
+              </form>
+
+
+              <!-- VIEW BUTTON -->
+              <a th:href="@{/loan-details/{id}(id=${loan.id})}" class="px-3 py-1 bg-blue-500 hover:bg-blue-600 rounded text-sm">View</a>
+
+            </div>
+          </td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(loans)}">
+          <td colspan="6" class="px-4 py-8 text-center text-gray-300">
+            No loans found. <a th:href="@{/loan-request}" class="text-cyan-300 hover:underline">Apply for your first loan</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+  <tr th:if="${#lists.isEmpty(loans)}">
+    <td colspan="6" class="px-4 py-8 text-center text-gray-300">
+      No loans found. <a th:href="@{/loan-request}" class="text-cyan-300 hover:underline">Apply for your first loan</a>
+    </td>
+  </tr>
+</tbody>
+
+<!-- User Info Summary -->
+<div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="bg-white/10 backdrop-blur-md p-4 rounded-lg shadow-lg">
+    <h3 class="text-xl font-semibold mb-3">Account Information</h3>
+    <div class="space-y-2">
+      <div class="flex justify-between">
+        <span class="text-white/70">Username:</span>
+        <span class="font-semibold" th:text="${user.username}">username</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-white/70">Email:</span>
+        <span class="font-semibold" th:text="${user.email}">user@email.com</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-white/70">Credit Score:</span>
+        <span class="font-semibold" th:text="${user.creditScore}">650</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-white/70">Member Since:</span>
+        <span class="font-semibold" th:text="${#temporals.format(user.createdAt, 'yyyy-MM-dd')}">2024-12-16</span>
+      </div>
+    </div>
+    <a th:href="@{/profile}" class="btn w-full mt-4 text-center">Edit Profile</a>
+  </div>
+
+
+<script>
+// Profile & Notification Toggle
+const profileBtn = document.getElementById('profileBtn');
+const profileMenu = document.getElementById('profileMenu');
+const notifBtn = document.getElementById('notifBtn');
+const notifMenu = document.getElementById('notifMenu');
+
+if (profileBtn) {
+  profileBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    profileMenu.style.display = profileMenu.style.display === 'block' ? 'none' : 'block';
+    notifMenu.style.display = 'none';
+  });
+}
+
+if (notifBtn) {
+  notifBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    notifMenu.style.display = notifMenu.style.display === 'block' ? 'none' : 'block';
+    profileMenu.style.display = 'none';
+  });
+}
+
+document.addEventListener('click', () => {
+  if (profileMenu) profileMenu.style.display = 'none';
+  if (notifMenu) notifMenu.style.display = 'none';
+});
+
+// Particle Animation
+const particlesContainer = document.getElementById('particles');
+const particleCount = 35;
+for (let i=0;i<particleCount;i++){
+  const particle = document.createElement('div');
+  particle.classList.add('particle');
+  const size = Math.random()*15+10;
+  particle.style.width = size+'px';
+  particle.style.height = size+'px';
+  particle.style.left = Math.random()*window.innerWidth+'px';
+  particle.style.top = Math.random()*window.innerHeight+'px';
+  particle.style.animationDuration = 6 + Math.random()*6 + 's';
+  particlesContainer.appendChild(particle);
+}
+
+document.addEventListener('mousemove', e => {
+  document.querySelectorAll('.particle').forEach(p => {
+    const offsetX = (e.clientX - window.innerWidth/2)/40;
+    const offsetY = (e.clientY - window.innerHeight/2)/40;
+    p.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+  });
+});
+
+// Animate loan cards on page load
+window.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.loan-card').forEach((card, index) => {
+    setTimeout(() => { card.classList.add('loaded'); }, index*100);
+  });
+});
+</script>
+
+</body>
+</html>

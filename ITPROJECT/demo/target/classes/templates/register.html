@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>LoanEase - Register</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0F172A, #1E3A8A);
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .shimmer {
+            background: linear-gradient(90deg, #fff 25%, #22D3EE 50%, #fff 75%);
+            background-size: 200% auto;
+            color: white;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 2s linear infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        .input-field {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            color: white;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #22D3EE;
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #22D3EE, #2E7DFF);
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-align: center;
+            border: none;
+            box-shadow: 0 6px 20px rgba(34, 211, 238, 0.3);
+            text-decoration: none;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(34, 211, 238, 0.5);
+        }
+        
+        /* Error/Success messages */
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            color: #fecaca;
+        }
+        
+        .alert-success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            color: #bbf7d0;
+        }
+    </style>
+</head>
+<body>
+    <div class="glass-card">
+        <!-- Back Button -->
+        <div class="mb-6">
+            <a th:href="@{/login}" class="inline-flex items-center text-white/70 hover:text-white transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/>
+                </svg>
+                Back to Home
+            </a>
+        </div>
+        
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold shimmer mb-2">Create Account</h1>
+            <p class="text-white/70">Join LoanEase to manage your loans</p>
+        </div>
+        
+        <!-- Error Message Display -->
+        <div th:if="${error}" class="alert-error">
+            <i class="fas fa-exclamation-circle mr-2"></i> <span th:text="${error}"></span>
+        </div>
+        
+        <!-- Success Message Display -->
+        <div th:if="${success}" class="alert-success">
+            <i class="fas fa-check-circle mr-2"></i> <span th:text="${success}"></span>
+        </div>
+        
+        <form th:action="@{/register}" method="post" th:object="${user}">
+            <!-- Username -->
+            <div class="mb-4">
+                <label class="block text-white/80 mb-2">Username *</label>
+                <input type="text" th:field="*{username}" class="input-field" placeholder="Enter username" required>
+                <p class="text-white/50 text-xs mt-1">3-50 characters, letters and numbers only</p>
+            </div>
+            
+            <!-- Email -->
+            <div class="mb-4">
+                <label class="block text-white/80 mb-2">Email Address *</label>
+                <input type="email" th:field="*{email}" class="input-field" placeholder="you@example.com" required>
+            </div>
+            
+            <!-- Password -->
+            <div class="mb-6">
+                <label class="block text-white/80 mb-2">Password *</label>
+                <input type="password" th:field="*{password}" class="input-field" placeholder="Enter password" required>
+                <p class="text-white/50 text-xs mt-1">Minimum 6 characters</p>
+            </div>
+            
+            <!-- Optional Fields -->
+            <div class="mb-6">
+                <details class="text-white/70">
+                    <summary class="cursor-pointer hover:text-white transition">Additional Information (Optional)</summary>
+                    <div class="mt-4 space-y-4">
+                        <!-- Full Name -->
+                        <div>
+                            <label class="block text-white/80 mb-2">Full Name</label>
+                            <input type="text" th:field="*{fullName}" class="input-field" placeholder="John Doe">
+                        </div>
+                        
+                        <!-- Phone Number -->
+                        <div>
+                            <label class="block text-white/80 mb-2">Phone Number</label>
+                            <input type="tel" th:field="*{phone}" class="input-field" placeholder="+63 912 345 6789">
+                        </div>
+                        
+                        <!-- Address -->
+                        <div>
+                            <label class="block text-white/80 mb-2">Address</label>
+                            <input type="text" th:field="*{address}" class="input-field" placeholder="Your address">
+                        </div>
+                    </div>
+                </details>
+            </div>
+            
+            <!-- Submit Button -->
+            <button type="submit" class="btn-primary">
+                Create Account
+            </button>
+        </form>
+        
+        <!-- Login Link -->
+        <div class="mt-6 text-center">
+            <p class="text-white/70">Already have an account?</p>
+            <a th:href="@{/login}" class="text-cyan-300 hover:text-cyan-200 font-semibold transition">
+                Login here
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Form validation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const username = document.querySelector('input[name="username"]').value;
+            const email = document.querySelector('input[name="email"]').value;
+            const password = document.querySelector('input[name="password"]').value;
+            
+            // Basic validation
+            if (username.length < 3) {
+                e.preventDefault();
+                alert('Username must be at least 3 characters long');
+                return;
+            }
+            
+            if (!email.includes('@') || !email.includes('.')) {
+                e.preventDefault();
+                alert('Please enter a valid email address');
+                return;
+            }
+            
+            if (password.length < 6) {
+                e.preventDefault();
+                alert('Password must be at least 6 characters long');
+                return;
+            }
+            
+            // Show loading state
+            const btn = this.querySelector('button[type="submit"]');
+            btn.textContent = 'Creating Account...';
+            btn.disabled = true;
+            
+            // Re-enable after 3 seconds
+            setTimeout(() => {
+                btn.textContent = 'Create Account';
+                btn.disabled = false;
+            }, 3000);
+        });
+    </script>
+</body>
+</html>

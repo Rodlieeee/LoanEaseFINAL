@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.tailwindcss.com"></script>
+<title>LoanEase - Loan Details</title>
+<style>
+  body {
+    background: linear-gradient(135deg, #0F172A, #1E3A8A);
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+    color: white;
+    padding: 2rem;
+  }
+  .status-badge {
+    padding: 0.3rem 0.7rem;
+    border-radius: 9999px;
+    font-weight: 600;
+  }
+  .status-PENDING { background-color: #FACC15; color: #1F2937; }
+  .status-APPROVED { background-color: #4ADE80; color: #1F2937; }
+  .status-REJECTED { background-color: #F87171; color: #1F2937; }
+  .status-PAID { background-color: #22D3EE; color: #1F2937; }
+</style>
+</head>
+<body>
+
+<div class="max-w-4xl mx-auto">
+
+  <!-- Header -->
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold">Loan Details</h1>
+    <a th:href="@{/dashboard}" class="px-4 py-2 bg-blue-500 hover:bg-blue-600 rounded text-white">Back to Dashboard</a>
+  </div>
+
+  <!-- Loan Card -->
+  <div class="bg-white/10 backdrop-blur-md p-6 rounded-lg shadow-lg">
+    <div class="mb-4">
+      <h2 class="text-2xl font-semibold">Loan #<span th:text="${loan.id}">1</span></h2>
+      <span th:class="'status-badge status-' + ${loan.status}" th:text="${loan.status}">PENDING</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <p><strong>Amount:</strong> $<span th:text="${#numbers.formatDecimal(loan.amount, 0, 2)}">1000.00</span></p>
+        <p><strong>Remaining Amount:</strong> $<span th:text="${#numbers.formatDecimal(loan.remainingAmount, 0, 2)}">1000.00</span></p>
+        <p><strong>Interest Rate:</strong> <span th:text="${loan.interestRate}">5</span>%</p>
+        <p><strong>Term:</strong> <span th:text="${loan.termMonths}">6</span> Months</p>
+      </div>
+      <div>
+        <p><strong>Purpose:</strong> <span th:text="${loan.purpose}">Business</span></p>
+        <p><strong>Application Date:</strong> <span th:text="${#temporals.format(loan.applicationDate, 'yyyy-MM-dd HH:mm')}">2025-12-16</span></p>
+        <p th:if="${loan.approvalDate != null}"><strong>Approval Date:</strong> <span th:text="${#temporals.format(loan.approvalDate, 'yyyy-MM-dd HH:mm')}">2025-12-17</span></p>
+        <p th:if="${loan.rejectionDate != null}"><strong>Rejection Date:</strong> <span th:text="${#temporals.format(loan.rejectionDate, 'yyyy-MM-dd HH:mm')}">2025-12-18</span></p>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="mt-6 flex gap-4">
+      <!-- Pay button for users if loan is approved -->
+      <form th:if="${loan.status == 'APPROVED' and user.role != 'ADMIN'}" th:action="@{/make-payment}" method="post">
+        <input type="hidden" name="loanId" th:value="${loan.id}" />
+        <input type="hidden" name="amount" th:value="${loan.remainingAmount}" />
+        <button type="submit" class="px-4 py-2 bg-green-500 hover:bg-green-600 rounded text-white">Pay Remaining Amount</button>
+      </form>
+
+      <!-- Admin approve/reject buttons -->
+      <form th:if="${user.role == 'ADMIN' and loan.status == 'PENDING'}" th:action="@{/loans/approve}" method="post">
+        <input type="hidden" name="loanId" th:value="${loan.id}" />
+        <button type="submit" class="px-4 py-2 bg-yellow-500 hover:bg-yellow-600 rounded text-white">Approve</button>
+      </form>
+      <form th:if="${user.role == 'ADMIN' and loan.status == 'PENDING'}" th:action="@{/loans/reject}" method="post">
+        <input type="hidden" name="loanId" th:value="${loan.id}" />
+        <button type="submit" class="px-4 py-2 bg-red-500 hover:bg-red-600 rounded text-white">Reject</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- User Info -->
+  <div class="mt-6 bg-white/10 backdrop-blur-md p-4 rounded-lg shadow-lg">
+    <h3 class="text-xl font-semibold mb-3">Loan Owner</h3>
+    <p><strong>Username:</strong> <span th:text="${loan.user.username}">username</span></p>
+    <p><strong>Email:</strong> <span th:text="${loan.user.email}">user@email.com</span></p>
+    <p><strong>Full Name:</strong> <span th:text="${loan.user.fullName}">John Doe</span></p>
+  </div>
+
+</div>
+
+</body>
+</html>
